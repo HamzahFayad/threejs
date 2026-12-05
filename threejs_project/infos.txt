@@ -1,0 +1,20 @@
+Was davon in Three.js super machbar ist
+* Die schwebenden Ringe & der Kern: Mit TorusGeometry (für die Ringe) und IcosahedronGeometry oder DodecahedronGeometry (für den facettierten Kern) hast du das Hauptobjekt in wenigen Zeilen zusammen.
+* Warmes Licht & Schatten: Ein PointLight innen oder leicht versetzt + eine dunkle Umgebung (#0b0e14) und ein Boden/eine Wand mit MeshStandardMaterial (roughness zwischen 0.3 und 0.8, metalness auf dem Kern/den Ringen) erzeugen schon die typische Lichtstimmung.
+* Leuchtende Ringe: Entweder über emissive + emissiveIntensity am Material (für sauberes Leuchten ohne Post-Processing) oder mit einem dezenten Bloom-Effekt (EffectComposer + UnrealBloomPass), wenn es richtig glühen soll.
+Wo in Three.js der Unterschied zum Bild liegt
+* Fotorealismus vs. Echtzeit-3D: In Echtzeit wirken Schatten, Reflexionen und dunkle Flächen oft etwas glatter oder „CG-mäßiger“ als auf einem gerenderten Bild – genau das macht aber oft den Charm von Web-3D aus.
+* Details drumherum: Tasse, Buch, Pflanze, Fensterrahmen und Bokeh im Hintergrund kosten Zeit beim Modellieren oder Suchen nach fertigen .glb-Modellen. Für den Einstieg reicht oft die Lampe selbst + eine dunkle Wand/Tischfläche + weiches Umgebungslicht völlig aus.
+Empfohlener Weg in 3 Schritten
+1. Nur das Objekt: Ringe + facettierter Kern + langsame Rotation + ein PointLight in einer dunklen Szene.
+2. Material & Schatten: castShadow / receiveShadow aktivieren und mit roughness, metalness sowie der Lichtfarbe spielen.
+3. Maus-Interaktion: Das Licht oder die Neigung der Ringe sanft mit lerp der Maus folgen lassen.
+
+
+Projekt initialisieren: npm init -y
+
+Three.js: npm install three
+
+Vite als Dev-Abhängigkeit: npm install --save-dev vite
+
+Starten: npx vite
