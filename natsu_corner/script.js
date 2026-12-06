@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
+//----------- 1: SCENE, CAMERA, RENDERER -------------
+
 //INITIALIZE SCENE, CAMERA & RENDERER
 const scene = new THREE.Scene();
 const skyLoader = new THREE.TextureLoader();
@@ -12,7 +14,7 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   1000
 );
-camera.position.set(0, 6, 16);
+camera.position.set(0, 6, 22);
 //camera.lookAt(0, 3.5, 0);
 
 const canvas = document.querySelector("canvas.cv");
@@ -20,11 +22,13 @@ const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 
+//----------- 2: LIGHT -------------
 
 // 1. Neutral Daylight
 const hemiLight = new THREE.HemisphereLight(0xdbeeff, 0x7a6a58, 0.9);
 scene.add(hemiLight);
 
+// 2. Directional Sunlight (Golden Hour)
 const directionalLight = new THREE.DirectionalLight(0xffb36b, 3);
 directionalLight.position.set(-10, 6, -3);
 directionalLight.target.position.set(10, -3.5, 0);
@@ -33,6 +37,8 @@ scene.add(directionalLight, directionalLight.target);
 const dH = new THREE.DirectionalLightHelper(directionalLight, 2);
 scene.add(dH);
 
+
+//----------- 3: OBJECTS -------------
 const tree_height = 3;
 const treeGeo = new THREE.CylinderGeometry(1, 1, 3);
 const treeMat = new THREE.MeshStandardMaterial({ color: "#2a7e19" });
@@ -41,25 +47,43 @@ tree.castShadow = true;
 tree.position.set(6, tree_height / 2, 0);
 scene.add(tree);
 
-//Street PLANE
-const loader = new THREE.TextureLoader();
-const streetTexture = loader.load('./assets/street_texture.jpeg');
+// STREET BASE: flat Box (20x10)
+const streetTextureLoader = new THREE.TextureLoader();
+const streetTexture = streetTextureLoader.load('./assets/street_texture.jpeg');
 streetTexture.colorSpace = THREE.SRGBColorSpace;
-
-const geometry = new THREE.BoxGeometry(20, 10, 0.2);
-const material = new THREE.MeshStandardMaterial({
+const streetGeometry = new THREE.BoxGeometry(20, 10, 0.2);
+const streetMaterial = new THREE.MeshStandardMaterial({
   map: streetTexture,
   roughness: 0.85,
   metalness: 0.05,
   color: "#dddddd",
   side: THREE.DoubleSide,
 });
-const plane = new THREE.Mesh(geometry, material);
-plane.receiveShadow = true;
-plane.rotation.x = -Math.PI / 2; //-90 degrees
-plane.position.y = 0;
-scene.add(plane);
+const streetMesh = new THREE.Mesh(streetGeometry, streetMaterial);
+streetMesh.receiveShadow = true;
+streetMesh.rotation.x = -Math.PI / 2; //x Rotation: -90 degrees 
+streetMesh.position.y = -0.1;
+scene.add(streetMesh);
 
+//BASE
+const baseHeight = 1;
+const baseGeo = new THREE.BoxGeometry(18, 8, baseHeight);
+const baseMat = new THREE.MeshStandardMaterial({
+  roughness: 0.1,
+  metalness: 0.1,
+  color: "#dddddd"
+})
+const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+baseMesh.receiveShadow = true;
+baseMesh.castShadow = true;
+baseMesh.rotation.x = -Math.PI / 2; //x Rotation: -90 degrees 
+baseMesh.position.y = baseHeight / 2;
+baseMesh.position.z = -1;
+scene.add(baseMesh);
+
+
+
+//----------- 4: HELPER & CONTROLS -------------
 
 //Axis Helper
 const axesHelper = new THREE.AxesHelper(6);
@@ -77,7 +101,7 @@ function animate(time) {
 
 
 // update size & aspect ratio on resize
-window.addEventListener("resize", function (event) {
+window.addEventListener("resize", function () {
     renderer.setSize(window.innerWidth, window.innerHeight);
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
