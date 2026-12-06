@@ -5,8 +5,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 //INITIALIZE SCENE, CAMERA & RENDERER
 const scene = new THREE.Scene();
-const skyLoader = new THREE.TextureLoader();
-scene.background = skyLoader.load("./assets/sky.jpg");
+const loader = new THREE.TextureLoader();
+scene.background = loader.load("./assets/sky.jpg");
 
 const camera = new THREE.PerspectiveCamera(
   50,
@@ -49,11 +49,10 @@ scene.add(dH);
 
 const STREET_HEIGHT = 0.25;
 const BASE_HEIGHT = 0.5;
-const STREETBASE_HEIGHT = 1.2;
-
 const FLOOR_Y = 0;
 const BASE_TOP_Y = FLOOR_Y + BASE_HEIGHT;
 
+//------------Platzhalter-----------
 const tree_height = 3;
 const treeGeo = new THREE.CylinderGeometry(0.5, 0.5, 3);
 const treeMat = new THREE.MeshStandardMaterial({ color: "#2a7e19" });
@@ -61,79 +60,85 @@ const tree = new THREE.Mesh(treeGeo, treeMat);
 tree.castShadow = true;
 tree.position.set(6, tree_height / 2, 4);
 scene.add(tree);
+//------------Platzhalter-----------
 
 function createBase() {
   // create Street (20x10)
-  const streetTextureLoader = new THREE.TextureLoader();
-  const streetTexture = streetTextureLoader.load(
-    "./assets/street_texture.jpeg"
-  );
+  const streetTexture = loader.load("./assets/street_texture.jpeg");
   streetTexture.colorSpace = THREE.SRGBColorSpace;
-  const streetGeometry = new THREE.BoxGeometry(20, 14, STREET_HEIGHT);
-  const streetMaterial = new THREE.MeshStandardMaterial({
+  const streetMat = new THREE.MeshStandardMaterial({
     map: streetTexture,
     roughness: 0.85,
     metalness: 0.05,
     color: "#dddddd",
-    side: THREE.DoubleSide,
   });
-  const streetMesh = new THREE.Mesh(streetGeometry, streetMaterial);
-  streetMesh.receiveShadow = true;
-  streetMesh.rotation.x = -Math.PI / 2; //x Rotation: -90 degrees
-  streetMesh.position.y = -0.1;
+  const streetMesh = createBox({
+    w: 20,
+    h: STREET_HEIGHT,
+    d: 14,
+    x: 0,
+    y: -STREET_HEIGHT / 2,
+    z: 0,
+    mat: streetMat,
+  });
   scene.add(streetMesh);
 
   //create Base
-  const baseGeo = new THREE.BoxGeometry(20, 10, BASE_HEIGHT);
   const baseMat = new THREE.MeshStandardMaterial({
     roughness: 0.7,
     metalness: 0,
-    clearcoat: 0.35,
     color: 0xd1d1d1,
   });
-  const baseMesh = new THREE.Mesh(baseGeo, baseMat);
-  baseMesh.receiveShadow = true;
-  baseMesh.castShadow = true;
-  baseMesh.rotation.x = -Math.PI / 2; //x Rotation: -90 degrees
-  baseMesh.position.y = BASE_HEIGHT / 2;
-  baseMesh.position.z = -2;
+  const baseMesh = createBox({
+    w: 20,
+    h: BASE_HEIGHT,
+    d: 10,
+    x: 0,
+    y: BASE_HEIGHT / 2,
+    z: -2,
+    mat: baseMat,
+  });
   scene.add(baseMesh);
 }
 
 function createBuildings() {
   const buildingGroup = new THREE.Group();
+
   // Cafe Building
   const cafeMat = new THREE.MeshStandardMaterial({
     color: 0xf2eadc,
     roughness: 0.85,
   });
-  const cafeBuildingHeight = 6;
-  const cafeBuilding = new THREE.Mesh(
-    new THREE.BoxGeometry(10, cafeBuildingHeight, 6),
-    cafeMat
-  );
-  cafeBuilding.position.set(-5, cafeBuildingHeight / 2, -4);
-  cafeBuilding.castShadow = true;
-  cafeBuilding.receiveShadow = true;
-
-  buildingGroup.add(cafeBuilding);
-
   // Apartment Building
   const apartmentMat = new THREE.MeshStandardMaterial({
     color: 0xc96b4b,
     roughness: 0.85,
   });
-  const apartmentBuildingHeight = 10;
-  const apartmentBuilding = new THREE.Mesh(
-    new THREE.BoxGeometry(10, apartmentBuildingHeight, 8),
-    apartmentMat
-  );
-  apartmentBuilding.position.set(5, apartmentBuildingHeight / 2, -3);
-  apartmentBuilding.castShadow = true;
-  apartmentBuilding.receiveShadow = true;
 
+  const cafeH = 6;
+  const cafeBuilding = createBox({
+    w: 10,
+    h: cafeH,
+    d: 6,
+    x: -5,
+    y: cafeH / 2,
+    z: -4,
+    mat: cafeMat,
+  });
+  buildingGroup.add(cafeBuilding);
+
+  const aptH = 10;
+  const apartmentBuilding = createBox({
+    w: 10,
+    h: aptH,
+    d: 8,
+    x: 5,
+    y: aptH / 2,
+    z: -3,
+    mat: apartmentMat,
+  });
   buildingGroup.add(apartmentBuilding);
-
+  
   buildingGroup.position.y = BASE_TOP_Y;
   scene.add(buildingGroup);
 }
@@ -143,6 +148,25 @@ createBase();
 createBuildings();
 
 //----------- 4: HELPER & CONTROLS -------------
+
+//Helper Function: Create Box
+function createBox({
+  w,
+  h,
+  d,
+  x = 0,
+  y = 0,
+  z = 0,
+  mat,
+  castShadow = true,
+  receiveShadow = true,
+}) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = castShadow;
+  mesh.receiveShadow = receiveShadow;
+  return mesh;
+}
 
 //Axis Helper
 const axesHelper = new THREE.AxesHelper(6);
