@@ -25,7 +25,7 @@ renderer.shadowMap.enabled = true;
 //----------- 2: LIGHT -------------
 
 // 1. Neutral Daylight
-const hemiLight = new THREE.HemisphereLight(0xdbeeff, 0x7a6a58, 0.9);
+const hemiLight = new THREE.HemisphereLight(0xdbeeff, 0x7a6a58, 0.3);
 scene.add(hemiLight);
 
 // 2. Directional Sunlight (Golden Hour)
@@ -33,6 +33,12 @@ const directionalLight = new THREE.DirectionalLight(0xffb36b, 3);
 directionalLight.position.set(-12, 8, -4);
 directionalLight.target.position.set(10, -3.5, 0);
 directionalLight.castShadow = true;
+
+const directionalLight2 = new THREE.DirectionalLight(0xff6b8b, 0.75);
+directionalLight2.position.set(12, 6, 4);
+directionalLight2.target.position.set(0, 2, -2);
+//directionalLight2.castShadow = true;
+scene.add(directionalLight2, directionalLight2.target);
 
 // Expand shadow coverage horizontally
 directionalLight.shadow.camera.left = -15;
@@ -53,12 +59,12 @@ const FLOOR_Y = 0;
 const BASE_TOP_Y = FLOOR_Y + BASE_HEIGHT;
 
 //------------Platzhalter-----------
-const tree_height = 3;
-const treeGeo = new THREE.CylinderGeometry(0.5, 0.5, 3);
-const treeMat = new THREE.MeshStandardMaterial({ color: "#2a7e19" });
+const tree_height = 10;
+const treeGeo = new THREE.CylinderGeometry(0.2, 0.2, tree_height);
+const treeMat = new THREE.MeshStandardMaterial({ color: 0x9ea2a6, roughness: 0.9, metalness: 0 });
 const tree = new THREE.Mesh(treeGeo, treeMat);
 tree.castShadow = true;
-tree.position.set(6, tree_height / 2, 4);
+tree.position.set(8, tree_height / 2, 4);
 scene.add(tree);
 //------------Platzhalter-----------
 
@@ -77,7 +83,7 @@ function createBase() {
     h: STREET_HEIGHT,
     d: 14,
     x: 0,
-    y: -STREET_HEIGHT / 2,
+    y: -STREET_HEIGHT,
     z: 0,
     mat: streetMat,
   });
@@ -94,7 +100,7 @@ function createBase() {
     h: BASE_HEIGHT,
     d: 10,
     x: 0,
-    y: BASE_HEIGHT / 2,
+    y: FLOOR_Y,
     z: -2,
     mat: baseMat,
   });
@@ -114,6 +120,11 @@ function createBuildings() {
     color: 0xc96b4b,
     roughness: 0.85,
   });
+  // Roof
+  const roofMat = new THREE.MeshStandardMaterial({
+    color: 0xc6b5a1,
+    roughness: 0.9,
+  });
 
   const cafeH = 6;
   const cafeBuilding = createBox({
@@ -121,24 +132,36 @@ function createBuildings() {
     h: cafeH,
     d: 6,
     x: -5,
-    y: cafeH / 2,
+    y: 0,
     z: -4,
     mat: cafeMat,
   });
   buildingGroup.add(cafeBuilding);
 
-  const aptH = 10;
+  const roofH = 0.4;
+  const roofBuilding = createBox({
+    w: 10,
+    h: roofH,
+    d: 7,
+    x: -5,
+    y: cafeH,
+    z: -3.5,
+    mat: roofMat,
+  });
+  buildingGroup.add(roofBuilding);
+
+  const aptH = 12;
   const apartmentBuilding = createBox({
     w: 10,
     h: aptH,
     d: 8,
     x: 5,
-    y: aptH / 2,
+    y: 0,
     z: -3,
     mat: apartmentMat,
   });
   buildingGroup.add(apartmentBuilding);
-  
+
   buildingGroup.position.y = BASE_TOP_Y;
   scene.add(buildingGroup);
 }
@@ -155,6 +178,7 @@ function createBox({
   h,
   d,
   x = 0,
+  //y = 0,
   y = 0,
   z = 0,
   mat,
@@ -162,7 +186,7 @@ function createBox({
   receiveShadow = true,
 }) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-  mesh.position.set(x, y, z);
+  mesh.position.set(x, y + h / 2, z);
   mesh.castShadow = castShadow;
   mesh.receiveShadow = receiveShadow;
   return mesh;
