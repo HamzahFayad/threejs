@@ -1,5 +1,8 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const gltf_loader = new GLTFLoader();
 
 //----------- 1: SCENE, CAMERA, RENDERER -------------
 
@@ -14,7 +17,7 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   1000
 );
-camera.position.set(0, 6, 22);
+camera.position.set(-12, 6, 24);
 //camera.lookAt(0, 3.5, 0);
 
 const canvas = document.querySelector("canvas.cv");
@@ -30,7 +33,7 @@ scene.add(hemiLight);
 
 // 2. Directional Sunlight (Golden Hour)
 const directionalLight = new THREE.DirectionalLight(0xffb36b, 3);
-directionalLight.position.set(-12, 8, -4);
+directionalLight.position.set(-12, 8, -6);
 directionalLight.target.position.set(10, -3.5, 0);
 directionalLight.castShadow = true;
 
@@ -59,13 +62,17 @@ const FLOOR_Y = 0;
 const BASE_TOP_Y = FLOOR_Y + BASE_HEIGHT;
 
 //------------Platzhalter-----------
-const tree_height = 10;
-const treeGeo = new THREE.CylinderGeometry(0.2, 0.2, tree_height);
-const treeMat = new THREE.MeshStandardMaterial({ color: 0x9ea2a6, roughness: 0.9, metalness: 0 });
-const tree = new THREE.Mesh(treeGeo, treeMat);
-tree.castShadow = true;
-tree.position.set(8, tree_height / 2, 4);
-scene.add(tree);
+const mast_height = 10;
+const mastGeo = new THREE.CylinderGeometry(0.2, 0.2, mast_height);
+const mastMat = new THREE.MeshStandardMaterial({
+  color: 0x9ea2a6,
+  roughness: 0.9,
+  metalness: 0,
+});
+const mastMesh = new THREE.Mesh(mastGeo, mastMat);
+mastMesh.castShadow = true;
+mastMesh.position.set(8, mast_height / 2, 4);
+scene.add(mastMesh);
 //------------Platzhalter-----------
 
 function createBase() {
@@ -93,7 +100,7 @@ function createBase() {
   const baseMat = new THREE.MeshStandardMaterial({
     roughness: 0.7,
     metalness: 0,
-    color: 0xd1d1d1,
+    color: 0xeeeeee,
   });
   const baseMesh = createBox({
     w: 20,
@@ -114,6 +121,8 @@ function createBuildings() {
   const cafeMat = new THREE.MeshStandardMaterial({
     color: 0xf2eadc,
     roughness: 0.85,
+    transparent: true,
+    opacity: 0.75,
   });
   // Apartment Building
   const apartmentMat = new THREE.MeshStandardMaterial({
@@ -166,9 +175,96 @@ function createBuildings() {
   scene.add(buildingGroup);
 }
 
+function createCafeDetails() {
+  //Counter
+  const counterMat = new THREE.MeshStandardMaterial({
+    color: 0x966f33,
+    roughness: 1,
+  });
+  const counterH = 2;
+  const counterBox = createBox({
+    w: 2,
+    h: counterH,
+    d: 4,
+    x: -1,
+    y: 0,
+    z: -4,
+    mat: counterMat,
+  });
+  scene.add(counterBox);
+
+  const registerMat = new THREE.MeshStandardMaterial({
+    color: 0xa9a9a9,
+    roughness: 0.5,
+    metalness: 0.4,
+  });
+  const registerH = 1;
+  const registerBox = createBox({
+    w: 1,
+    h: registerH,
+    d: 1,
+    x: -1,
+    y: counterH,
+    z: -4,
+    mat: registerMat,
+  });
+  scene.add(registerBox);
+}
+
+function createWindows() {
+  
+}
+
+function addModel({path, pos = [0, 0, 0], scale = [1, 1, 1], rot = [0, 0, 0]}) {
+  gltf_loader.load(
+    path,
+    (gltf) => {
+      const model = gltf.scene;
+      // position
+      model.position.set(...pos);
+      // scale
+      const scaleVec = Array.isArray(scale) ? scale : [scale, scale, scale];
+      model.scale.set(...scaleVec);
+      // rotate
+      model.rotation.set(...rot);
+      // shadows
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
+      scene.add(model);
+    },
+    (progress) => {
+      console.log(`Loading model: ${(progress.loaded / progress.total) * 100}%`);
+    },
+    (error) => {
+      console.error("Error loading glb file:", error);
+    }
+  );
+}
+
+
 // BUILD
 createBase();
 createBuildings();
+createCafeDetails();
+createWindows();
+
+addModel({
+  path: "./assets/lady_coffee.glb",
+  pos: [-3, 0.45, -2],
+  scale: [1.5, 1.5, 1.5],
+  rot: [0, (Math.PI / 2) * -1, 0],
+});
+addModel({
+  path: "./assets/guy_coffee.glb",
+  pos: [4, 0.45, 2],
+  scale: [1.75, 1.75, 1.75],
+  rot: [0, -Math.PI + 0.3, 0],
+});
+
 
 //----------- 4: HELPER & CONTROLS -------------
 
@@ -215,6 +311,6 @@ window.addEventListener("resize", function () {
   if (window.innerWidth < 900) {
     camera.position.z = 32;
   } else {
-    camera.position.z = 22;
+    camera.position.z = 24;
   }
 });
