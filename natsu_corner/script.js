@@ -211,11 +211,43 @@ function createCafeDetails() {
   scene.add(registerBox);
 }
 
-function createWindows() {
-  
+function createWindows(x, y, z) {
+  const windowGroup = new THREE.Group();
+
+  const windowMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    metalness: 0,
+    roughness: 0.08,
+    transmission: 0.9,
+    ior: 1.5,
+    thickness: 0.05,
+    transparent: true,
+    opacity: 1,
+  });
+
+  //const cafeH = 6;
+  const windowBox = createBox({
+    w: 3,
+    h: 4,
+    d: 0.1,
+    x: 0,
+    y: 0,
+    z: 0,
+    mat: windowMat,
+  });
+  windowGroup.add(windowBox);
+  windowGroup.position.set(x, y, z);
+  scene.add(windowGroup);
 }
 
-function addModel({path, pos = [0, 0, 0], scale = [1, 1, 1], rot = [0, 0, 0]}) {
+createWindows(2,2,2);
+
+function addModel({
+  path,
+  pos = [0, 0, 0],
+  scale = [1, 1, 1],
+  rot = [0, 0, 0],
+}) {
   gltf_loader.load(
     path,
     (gltf) => {
@@ -237,7 +269,9 @@ function addModel({path, pos = [0, 0, 0], scale = [1, 1, 1], rot = [0, 0, 0]}) {
       scene.add(model);
     },
     (progress) => {
-      console.log(`Loading model: ${(progress.loaded / progress.total) * 100}%`);
+      console.log(
+        `Loading model: ${(progress.loaded / progress.total) * 100}%`
+      );
     },
     (error) => {
       console.error("Error loading glb file:", error);
@@ -245,26 +279,33 @@ function addModel({path, pos = [0, 0, 0], scale = [1, 1, 1], rot = [0, 0, 0]}) {
   );
 }
 
-
 // BUILD
 createBase();
 createBuildings();
 createCafeDetails();
 createWindows();
 
+//Lady at cafe
 addModel({
   path: "./assets/lady_coffee.glb",
   pos: [-3, 0.45, -2],
   scale: [1.5, 1.5, 1.5],
   rot: [0, (Math.PI / 2) * -1, 0],
 });
+//Guy on street
 addModel({
   path: "./assets/guy_coffee.glb",
   pos: [4, 0.45, 2],
   scale: [1.75, 1.75, 1.75],
   rot: [0, -Math.PI + 0.3, 0],
 });
-
+//Lady with dog
+addModel({
+  path: "./assets/woman_dog.glb",
+  pos: [-6, 0.45, 1],
+  scale: [1.5, 1.5, 1.5],
+  rot: [0, Math.PI * 2, 0],
+});
 
 //----------- 4: HELPER & CONTROLS -------------
 
