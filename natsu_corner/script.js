@@ -114,6 +114,7 @@ function createBase() {
   scene.add(baseMesh);
 }
 
+//Buildings
 function createBuildings() {
   const buildingGroup = new THREE.Group();
 
@@ -175,6 +176,7 @@ function createBuildings() {
   scene.add(buildingGroup);
 }
 
+//Cafe Details
 function createCafeDetails() {
   //Counter
   const counterMat = new THREE.MeshStandardMaterial({
@@ -211,37 +213,87 @@ function createCafeDetails() {
   scene.add(registerBox);
 }
 
-function createWindows(x, y, z) {
-  const windowGroup = new THREE.Group();
+//Cafe Sign
+function createSignTexture(label) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  // Hintergrund
+  ctx.fillStyle = '#e8d5b5';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // Rahmen
+  ctx.strokeStyle = '#3b2618';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+  // Schrift
+  ctx.fillStyle = '#2b1d14';
+  ctx.font = 'bold 58px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, canvas.width / 2, canvas.height / 2 + 2);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+const signMat = new THREE.MeshStandardMaterial({
+  map: createSignTexture('NATSU'),
+  roughness: 0.7,
+});
+const signMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(3, 0.6, 0.15),
+  signMat
+);
+signMesh.position.set(-5, 6.5, 0);
+scene.add(signMesh);
 
-  const windowMat = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff,
-    metalness: 0,
-    roughness: 0.08,
-    transmission: 0.9,
-    ior: 1.5,
-    thickness: 0.05,
-    transparent: true,
-    opacity: 1,
-  });
 
-  //const cafeH = 6;
+//Windows
+const windowMat = new THREE.MeshStandardMaterial({
+  color: 0xadd8e6,
+  metalness: 0.1,
+  roughness: 0.1,
+  transparent: true,
+  opacity: 0.45,
+});
+
+function createWindow(x, y, z, rot = false) {
   const windowBox = createBox({
-    w: 3,
-    h: 4,
-    d: 0.1,
+    w: 1.5,
+    h: 2,
+    d: 0.5,
     x: 0,
     y: 0,
     z: 0,
     mat: windowMat,
   });
-  windowGroup.add(windowBox);
-  windowGroup.position.set(x, y, z);
-  scene.add(windowGroup);
+  windowBox.position.set(x, y, z);
+  if (rot) {
+    windowBox.rotation.set(0, Math.PI / 2, 0);
+  }
+  return windowBox;
 }
 
-createWindows(2,2,2);
+const x_windowFront = [2, 5, 8];
+const y_windowFront = [4.5, 7.5, 10.5];
+const zPos = 0.9;
 
+for (const x of x_windowFront) {
+  for (const y of y_windowFront) {
+    scene.add(createWindow(x, y, zPos));
+  }
+}
+
+const xPos2 = 9.9;
+const y_windowFront2 = [4.5, 7.5, 10.5];
+const zPos2 = [-0.5, -3, -5.5];
+for (const y of y_windowFront2) {
+  for (const z of zPos2) {
+    scene.add(createWindow(xPos2, y, z, true));
+  }
+}
+
+//GLB models
 function addModel({
   path,
   pos = [0, 0, 0],
@@ -283,7 +335,6 @@ function addModel({
 createBase();
 createBuildings();
 createCafeDetails();
-createWindows();
 
 //Lady at cafe
 addModel({
