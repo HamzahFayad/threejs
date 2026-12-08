@@ -9,7 +9,7 @@ const gltf_loader = new GLTFLoader();
 //INITIALIZE SCENE, CAMERA & RENDERER
 const scene = new THREE.Scene();
 const loader = new THREE.TextureLoader();
-scene.background = loader.load("./assets/sky.jpg");
+scene.background = loader.load("./assets/sky2.jpg");
 
 const camera = new THREE.PerspectiveCamera(
   50,
@@ -52,7 +52,7 @@ directionalLight.shadow.camera.updateProjectionMatrix();
 
 scene.add(directionalLight, directionalLight.target);
 const dH = new THREE.DirectionalLightHelper(directionalLight, 2);
-scene.add(dH);
+//scene.add(dH);
 
 //----------- 3: OBJECTS -------------
 
@@ -63,7 +63,7 @@ const BASE_TOP_Y = FLOOR_Y + BASE_HEIGHT;
 
 //------------Platzhalter-----------
 const mast_height = 10;
-const mastGeo = new THREE.CylinderGeometry(0.2, 0.2, mast_height);
+const mastGeo = new THREE.CylinderGeometry(0.15, 0.15, mast_height);
 const mastMat = new THREE.MeshStandardMaterial({
   color: 0x9ea2a6,
   roughness: 0.9,
@@ -71,7 +71,7 @@ const mastMat = new THREE.MeshStandardMaterial({
 });
 const mastMesh = new THREE.Mesh(mastGeo, mastMat);
 mastMesh.castShadow = true;
-mastMesh.position.set(8, mast_height / 2, 4);
+mastMesh.position.set(6, mast_height / 2, 3.3);
 scene.add(mastMesh);
 //------------Platzhalter-----------
 
@@ -88,7 +88,7 @@ function createBase() {
   const streetMesh = createBox({
     w: 20,
     h: STREET_HEIGHT,
-    d: 14,
+    d: 18,
     x: 0,
     y: -STREET_HEIGHT,
     z: 0,
@@ -194,7 +194,7 @@ function createCafeDetails() {
     mat: counterMat,
   });
   scene.add(counterBox);
-
+  //Register
   const registerMat = new THREE.MeshStandardMaterial({
     color: 0xa9a9a9,
     roughness: 0.5,
@@ -211,42 +211,84 @@ function createCafeDetails() {
     mat: registerMat,
   });
   scene.add(registerBox);
+    //Poster
+    const posterMat = new THREE.MeshStandardMaterial({
+      color: 0xaffffff,
+      roughness: 1,
+      metalness: 0.2,
+    });
+    const posterBox = createBox({
+      w: 1.5,
+      h: 2,
+      d: 0.02,
+      x: -4,
+      y: 2,
+      z: -6.8,
+      mat: posterMat,
+    });
+    scene.add(posterBox);
+}
+
+//Tables
+const tableH = 1.5;
+const tableMat = new THREE.MeshStandardMaterial({
+  color: 0xb4b6b6,
+  roughness: 0.8,
+});
+function createTable(x, y, z) {
+  const tableBox = createBox({
+    w: 0.8,
+    h: 0.5,
+    d: 0.5,
+    x: 0,
+    y: tableH,
+    z: 0,
+    mat: tableMat,
+  });
+  tableBox.position.set(x, y, z);
+  return tableBox;
+}
+
+const x_table = [-3, -5, -7, -9];
+const y_table = tableH / 2;
+const z_table = [-2.5, -3.5, -4.5, -5.5];
+
+for (const x of x_table) {
+  for (const z of z_table) {
+    scene.add(createTable(x, y_table, z));
+  }
 }
 
 //Cafe Sign
 function createSignTexture(label) {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 128;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext("2d");
   // Hintergrund
-  ctx.fillStyle = '#e8d5b5';
+  ctx.fillStyle = "#e8d5b5";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   // Rahmen
-  ctx.strokeStyle = '#3b2618';
+  ctx.strokeStyle = "#3b2618";
   ctx.lineWidth = 10;
   ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
   // Schrift
-  ctx.fillStyle = '#2b1d14';
-  ctx.font = 'bold 58px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
+  ctx.fillStyle = "#2b1d14";
+  ctx.font = "bold 58px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
   ctx.fillText(label, canvas.width / 2, canvas.height / 2 + 2);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
 const signMat = new THREE.MeshStandardMaterial({
-  map: createSignTexture('NATSU'),
+  map: createSignTexture("ナツ [ NATSU ]"),
   roughness: 0.7,
 });
-const signMesh = new THREE.Mesh(
-  new THREE.BoxGeometry(3, 0.6, 0.15),
-  signMat
-);
+const signMesh = new THREE.Mesh(new THREE.BoxGeometry(3, 0.6, 0.15), signMat);
 signMesh.position.set(-5, 6.5, 0);
 scene.add(signMesh);
-
 
 //Windows
 const windowMat = new THREE.MeshStandardMaterial({
@@ -300,35 +342,41 @@ function addModel({
   scale = [1, 1, 1],
   rot = [0, 0, 0],
 }) {
-  gltf_loader.load(
-    path,
-    (gltf) => {
-      const model = gltf.scene;
-      // position
-      model.position.set(...pos);
-      // scale
-      const scaleVec = Array.isArray(scale) ? scale : [scale, scale, scale];
-      model.scale.set(...scaleVec);
-      // rotate
-      model.rotation.set(...rot);
-      // shadows
-      model.traverse((child) => {
-        if (child.isMesh) {
-          child.castShadow = true;
-          child.receiveShadow = true;
+  return new Promise((resolve, reject) => {
+    gltf_loader.load(
+      path,
+      (gltf) => {
+        const model = gltf.scene;
+        model.position.set(...pos);
+
+        const scaleVec = Array.isArray(scale) ? scale : [scale, scale, scale];
+        model.scale.set(...scaleVec);
+
+        model.rotation.set(...rot);
+
+        model.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
+
+        scene.add(model);
+        resolve(model);
+      },
+      (progress) => {
+        if (progress.total > 0) {
+          console.log(
+            `Loading model: ${(progress.loaded / progress.total) * 100}%`
+          );
         }
-      });
-      scene.add(model);
-    },
-    (progress) => {
-      console.log(
-        `Loading model: ${(progress.loaded / progress.total) * 100}%`
-      );
-    },
-    (error) => {
-      console.error("Error loading glb file:", error);
-    }
-  );
+      },
+      (error) => {
+        console.error("Error loading glb file:", error);
+        reject(error);
+      }
+    );
+  });
 }
 
 // BUILD
@@ -337,25 +385,46 @@ createBuildings();
 createCafeDetails();
 
 //Lady at cafe
-addModel({
+await addModel({
   path: "./assets/lady_coffee.glb",
   pos: [-3, 0.45, -2],
   scale: [1.5, 1.5, 1.5],
   rot: [0, (Math.PI / 2) * -1, 0],
 });
 //Guy on street
-addModel({
+await addModel({
   path: "./assets/guy_coffee.glb",
   pos: [4, 0.45, 2],
   scale: [1.75, 1.75, 1.75],
   rot: [0, -Math.PI + 0.3, 0],
 });
 //Lady with dog
-addModel({
+await addModel({
   path: "./assets/woman_dog.glb",
   pos: [-6, 0.45, 1],
   scale: [1.5, 1.5, 1.5],
   rot: [0, Math.PI * 2, 0],
+});
+//car 
+await addModel({
+  path: "./assets/car_red.glb",
+  pos: [-2, 0, 6],
+  scale: [1.25, 1.25, 1.25],
+  rot: [0, Math.PI * 2, 0],
+});
+//tree  
+await addModel({
+  path: "./assets/tree.glb",
+  pos: [-9, 0, 2],
+  scale: [1, 1, 1],
+  rot: [0, 0, 0],
+});
+//tree 2
+await addModel({
+  path: "./assets/tree.glb",
+  pos: [9, 0, 2.5],
+  scale: [0.9, 0.9, 0.9],
+  rot: [0, Math.PI/2, 0],
 });
 
 //----------- 4: HELPER & CONTROLS -------------
@@ -382,14 +451,25 @@ function createBox({
 
 //Axis Helper
 const axesHelper = new THREE.AxesHelper(6);
-scene.add(axesHelper);
+//scene.add(axesHelper);
 
 // Orbitcontrols
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.target.set(0, 4, 0);
-
+//animate sun
+const light_radius = Math.hypot(-12, -6);
+const speed = 0.0005;
 function animate(time) {
+  const angle = time * speed;
+  directionalLight.position.set(
+    Math.cos(angle) * light_radius,
+    8,
+    Math.sin(angle) * light_radius
+  );
+
+  //dog.position.set(-6 + angle, 0.45, 2);
+
   controls.update();
   renderer.render(scene, camera);
 }
