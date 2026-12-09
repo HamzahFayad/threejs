@@ -9,7 +9,7 @@ const gltf_loader = new GLTFLoader();
 //INITIALIZE SCENE, CAMERA & RENDERER
 const scene = new THREE.Scene();
 const loader = new THREE.TextureLoader();
-scene.background = loader.load("./assets/sky2.jpg");
+scene.background = loader.load(`${import.meta.env.BASE_URL}assets/sky2.jpg`);
 
 const camera = new THREE.PerspectiveCamera(
   50,
@@ -77,7 +77,7 @@ scene.add(mastMesh);
 
 function createBase() {
   // create Street (20x10)
-  const streetTexture = loader.load("./assets/street_texture.jpeg");
+  const streetTexture = loader.load(`${import.meta.env.BASE_URL}assets/street_texture.jpeg`);
   streetTexture.colorSpace = THREE.SRGBColorSpace;
   const streetMat = new THREE.MeshStandardMaterial({
     map: streetTexture,
@@ -211,22 +211,22 @@ function createCafeDetails() {
     mat: registerMat,
   });
   scene.add(registerBox);
-    //Poster
-    const posterMat = new THREE.MeshStandardMaterial({
-      color: 0xaffffff,
-      roughness: 1,
-      metalness: 0.2,
-    });
-    const posterBox = createBox({
-      w: 1.5,
-      h: 2,
-      d: 0.02,
-      x: -4,
-      y: 2,
-      z: -6.8,
-      mat: posterMat,
-    });
-    scene.add(posterBox);
+  //Poster
+  const posterMat = new THREE.MeshStandardMaterial({
+    color: 0xaffffff,
+    roughness: 1,
+    metalness: 0.2,
+  });
+  const posterBox = createBox({
+    w: 1.5,
+    h: 2,
+    d: 0.02,
+    x: -4,
+    y: 2,
+    z: -6.8,
+    mat: posterMat,
+  });
+  scene.add(posterBox);
 }
 
 //Tables
@@ -386,45 +386,45 @@ createCafeDetails();
 
 //Lady at cafe
 await addModel({
-  path: "./assets/lady_coffee.glb",
+  path: `${import.meta.env.BASE_URL}assets/lady_coffee.glb`,
   pos: [-3, 0.45, -2],
   scale: [1.5, 1.5, 1.5],
   rot: [0, (Math.PI / 2) * -1, 0],
 });
 //Guy on street
 await addModel({
-  path: "./assets/guy_coffee.glb",
+  path: `${import.meta.env.BASE_URL}assets/guy_coffee.glb`,
   pos: [4, 0.45, 2],
   scale: [1.75, 1.75, 1.75],
   rot: [0, -Math.PI + 0.3, 0],
 });
 //Lady with dog
 await addModel({
-  path: "./assets/woman_dog.glb",
+  path: `${import.meta.env.BASE_URL}assets/woman_dog.glb`,
   pos: [-6, 0.45, 1],
   scale: [1.5, 1.5, 1.5],
   rot: [0, Math.PI * 2, 0],
 });
-//car 
+//car
 await addModel({
-  path: "./assets/car_red.glb",
+  path: `${import.meta.env.BASE_URL}assets/car_red.glb`,
   pos: [-2, 0, 6],
   scale: [1.25, 1.25, 1.25],
   rot: [0, Math.PI * 2, 0],
 });
-//tree  
+//tree
 await addModel({
-  path: "./assets/tree.glb",
+  path: `${import.meta.env.BASE_URL}assets/tree.glb`,
   pos: [-9, 0, 2],
   scale: [1, 1, 1],
   rot: [0, 0, 0],
 });
 //tree 2
 await addModel({
-  path: "./assets/tree.glb",
+  path: `${import.meta.env.BASE_URL}assets/tree.glb`,
   pos: [9, 0, 2.5],
   scale: [0.9, 0.9, 0.9],
-  rot: [0, Math.PI/2, 0],
+  rot: [0, Math.PI / 2, 0],
 });
 
 //----------- 4: HELPER & CONTROLS -------------
@@ -486,3 +486,14 @@ window.addEventListener("resize", function () {
     camera.position.z = 24;
   }
 });
+
+const xpos = [2, 5, 8];
+const ypos = 2;
+const zpos = [2, 5, 8];
+
+// for (const x of xpos) {
+//   for (const z of zpos) {
+//     scene.add(xxx(x, ypos, z));
+//   }
+// }
+
