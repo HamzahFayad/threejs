@@ -391,6 +391,13 @@ await addModel({
   scale: [1.5, 1.5, 1.5],
   rot: [0, (Math.PI / 2) * -1, 0],
 });
+//Gu sitting at cafe
+await addModel({
+  path: `${import.meta.env.BASE_URL}assets/man_sitting.glb`,
+  pos: [-9, 0.45, -3.5],
+  scale: [1.5, 1.5, 1.5],
+  rot: [0, (Math.PI), 0],
+});
 //Guy on street
 await addModel({
   path: `${import.meta.env.BASE_URL}assets/guy_coffee.glb`,
