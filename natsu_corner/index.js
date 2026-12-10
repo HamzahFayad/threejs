@@ -77,7 +77,9 @@ scene.add(mastMesh);
 
 function createBase() {
   // create Street (20x10)
-  const streetTexture = loader.load(`${import.meta.env.BASE_URL}assets/street_texture.jpeg`);
+  const streetTexture = loader.load(
+    `${import.meta.env.BASE_URL}assets/street_texture.jpeg`
+  );
   streetTexture.colorSpace = THREE.SRGBColorSpace;
   const streetMat = new THREE.MeshStandardMaterial({
     map: streetTexture,
@@ -135,6 +137,18 @@ function createBuildings() {
     color: 0xc6b5a1,
     roughness: 0.9,
   });
+  // Cafe Door
+  const cafedoorMat = new THREE.MeshStandardMaterial({
+    color: 0x8b3a14,
+    roughness: 1,
+    transparent: true,
+    opacity: 0.85,
+  });
+  // Apt Door
+  const aptdoorMat = new THREE.MeshStandardMaterial({
+    color: 0xdddddd,
+    roughness: 1,
+  });
 
   const cafeH = 6;
   const cafeBuilding = createBox({
@@ -171,6 +185,30 @@ function createBuildings() {
     mat: apartmentMat,
   });
   buildingGroup.add(apartmentBuilding);
+
+  const doorCafeH = 3.25;
+  const doorCafeBox = createBox({
+    w: 2,
+    h: doorCafeH,
+    d: 0.1,
+    x: -8,
+    y: 0,
+    z: -1,
+    mat: cafedoorMat,
+  });
+  buildingGroup.add(doorCafeBox);
+
+    const doorAptH = 3.5;
+  const doorAptBox = createBox({
+    w: 2.75,
+    h: doorAptH,
+    d: 0.2,
+    x: 5,
+    y: 0,
+    z: 1,
+    mat: aptdoorMat,
+  });
+  buildingGroup.add(doorAptBox);
 
   buildingGroup.position.y = BASE_TOP_Y;
   scene.add(buildingGroup);
@@ -302,7 +340,7 @@ const windowMat = new THREE.MeshStandardMaterial({
 function createWindow(x, y, z, rot = false) {
   const windowBox = createBox({
     w: 1.5,
-    h: 2,
+    h: 1.5,
     d: 0.5,
     x: 0,
     y: 0,
@@ -317,7 +355,7 @@ function createWindow(x, y, z, rot = false) {
 }
 
 const x_windowFront = [2, 5, 8];
-const y_windowFront = [4.5, 7.5, 10.5];
+const y_windowFront = [6, 8.5, 11];
 const zPos = 0.9;
 
 for (const x of x_windowFront) {
@@ -327,7 +365,7 @@ for (const x of x_windowFront) {
 }
 
 const xPos2 = 9.9;
-const y_windowFront2 = [4.5, 7.5, 10.5];
+const y_windowFront2 = [6, 8.5, 11];
 const zPos2 = [-0.5, -3, -5.5];
 for (const y of y_windowFront2) {
   for (const z of zPos2) {
@@ -396,7 +434,7 @@ await addModel({
   path: `${import.meta.env.BASE_URL}assets/man_sitting.glb`,
   pos: [-9, 0.45, -3.5],
   scale: [1.5, 1.5, 1.5],
-  rot: [0, (Math.PI), 0],
+  rot: [0, Math.PI, 0],
 });
 //Guy on street
 await addModel({
@@ -503,4 +541,3 @@ const zpos = [2, 5, 8];
 //     scene.add(xxx(x, ypos, z));
 //   }
 // }
-
