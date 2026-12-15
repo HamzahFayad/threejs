@@ -67,7 +67,7 @@ let baseRot = null;
 let coreTower = null;
 let coreRot = null;
 
-loader.load("./public/assets/carousel_2.glb", (gltf) => {
+loader.load(`${import.meta.env.BASE_URL}assets/carousel_2.glb`, (gltf) => {
   const carousel = gltf.scene;
 
   carousel.traverse((obj) => {
