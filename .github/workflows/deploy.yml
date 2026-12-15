@@ -1,4 +1,4 @@
-name: Deploy natsu_corner to GitHub Pages
+name: Deploy to GitHub Pages
 
 on:
   push:
@@ -33,10 +33,17 @@ jobs:
           npm ci
           npm run build
 
+      - name: Build carousel
+        working-directory: ./carousel
+        run: |
+          npm ci
+          npm run build
+
       - name: Assemble _site directory
         run: |
-          mkdir -p _site/natsu_corner
+          mkdir -p _site/natsu_corner _site/carousel
           cp -r natsu_corner/dist/* _site/natsu_corner/
+          cp -r carousel/dist/* _site/carousel/
 
       - uses: actions/configure-pages@v5
 
