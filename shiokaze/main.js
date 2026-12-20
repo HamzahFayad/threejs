@@ -3,7 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { PlayerController } from "./controller/PlayerController.js";
 
 const canvas = document.querySelector("canvas.world");
-const SIZE = 2000;
+const SIZE = 1000;
 
 // 1. SCENE, CAMERA, RENDERER
 const scene = new THREE.Scene();
@@ -65,7 +65,7 @@ plane.receiveShadow = true;
 scene.add(plane);
 
 
-const boxGeo = new THREE.BoxGeometry(100, 100, 100);
+const boxGeo = new THREE.BoxGeometry(60, 60, 60);
 const box = new THREE.Mesh(
   boxGeo,
   new THREE.MeshStandardMaterial({
@@ -74,11 +74,13 @@ const box = new THREE.Mesh(
     side: THREE.DoubleSide,
   })
 );
-box.position.set(500, 50, 10);
+box.position.set(200, 30, -50);
+box.rotation.y = Math.PI / 4;
 box.receiveShadow = true;
+box.castShadow = true;
 scene.add(box);
 
-const boxGeo2 = new THREE.BoxGeometry(100, 100, 100);
+const boxGeo2 = new THREE.BoxGeometry(80, 80, 80);
 const box2 = new THREE.Mesh(
   boxGeo2,
   new THREE.MeshStandardMaterial({
@@ -87,22 +89,11 @@ const box2 = new THREE.Mesh(
     side: THREE.DoubleSide,
   })
 );
-box2.position.set(-1000, 50, 10);
+box2.position.set(-200, 40, -50);
 box2.receiveShadow = true;
+box2.castShadow = true;
 scene.add(box2);
 
-const boxGeo3 = new THREE.BoxGeometry(100, 100, 100);
-const box3 = new THREE.Mesh(
-  boxGeo3,
-  new THREE.MeshStandardMaterial({
-    color: "teal",
-    roughness: 0.75,
-    side: THREE.DoubleSide,
-  })
-);
-box3.position.set(-500, 50, 10);
-box3.receiveShadow = true;
-scene.add(box3);
 
 // 4. PLAYER TEST
 const playerPos = new THREE.Vector3(0, 0, 0);
