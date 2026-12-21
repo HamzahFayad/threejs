@@ -85,6 +85,8 @@ let animatedPivot = null;
 let basePivotPos = null;
 let basePivotRot = null;
 
+let animatedArms = [];
+
 let baseDisc = null;
 //let baseRot = null;
 
@@ -129,10 +131,17 @@ loader.load(`${import.meta.env.BASE_URL}assets/carousel.glb`, (gltf) => {
   //   if (station) stations.push(station);
   // }
 
-  // Move arm up and down
-  animatedPivot =
-    carousel.getObjectByName("arm_pivot_1") ||
-    carousel.getObjectByName("arm_1");
+  // Get all arm pivots
+  for (let i = 1; i <= 8; i++) {
+    const arm = carousel.getObjectByName(`arm_pivot_${i}`);
+    if (arm) {
+      animatedArms.push({
+        object: arm,
+        startY: arm.position.y,
+        phase: ((i / 8) * Math.PI) / 4,
+      });
+    }
+  }
 
   //rotate Base Disc
   baseDisc = carousel.getObjectByName("base_disc");
@@ -145,12 +154,12 @@ loader.load(`${import.meta.env.BASE_URL}assets/carousel.glb`, (gltf) => {
   //   coreRot = coreTower.rotation.clone();
   // }
 
-  if (animatedPivot) {
-    basePivotPos = animatedPivot.position.clone();
-    basePivotRot = animatedPivot.rotation.clone();
-  } else {
-    console.warn("Kein arm_pivot_1 im GLB gefunden.");
-  }
+  // if (animatedPivot) {
+  //   basePivotPos = animatedPivot.position.clone();
+  //   basePivotRot = animatedPivot.rotation.clone();
+  // } else {
+  //   console.warn("Kein arm_pivot_1 im GLB gefunden.");
+  // }
 });
 
 // Loop Animation
@@ -167,14 +176,17 @@ renderer.setAnimationLoop((timestamp) => {
   if (baseDisc) {
     baseDisc.rotation.y = -t * 1; //baseRot.y - t * 1
   }
-
-  // 3. Arme
-  if (animatedPivot && basePivotPos && basePivotRot) {
-    animatedPivot.position.x = basePivotPos.x;
-    animatedPivot.position.z = basePivotPos.z;
-    animatedPivot.rotation.y = basePivotRot.y;
-    animatedPivot.position.y = basePivotPos.y + Math.sin(t * 4.0) * 0.05;
+  // 3. move arms up and down
+  for (const arm of animatedArms) {
+    arm.object.position.y = arm.startY + Math.sin(t * 4.0 * arm.phase) * 0.05;
   }
+
+  // if (animatedPivot && basePivotPos && basePivotRot) {
+  //   animatedPivot.position.x = basePivotPos.x;
+  //   animatedPivot.position.z = basePivotPos.z;
+  //   animatedPivot.rotation.y = basePivotRot.y;
+  //   animatedPivot.position.y = basePivotPos.y + Math.sin(t * 4.0) * 0.05;
+  // }
 
   controls.update();
   renderer.render(scene, camera);
