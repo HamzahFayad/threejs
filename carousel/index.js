@@ -22,11 +22,11 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 
 // 2. LIGHTS
-const hemiLight = new THREE.HemisphereLight(0x879bb5, 0x171018, 0.5);
+const hemiLight = new THREE.HemisphereLight(0x879bb5, 0x171018, 0.25);
 scene.add(hemiLight);
 
 //bluish moonlight from the left top behind
-const moonLight = new THREE.DirectionalLight(0x8ba9d6, 3.5);
+const moonLight = new THREE.DirectionalLight(0x8ba9d6, 2.5);
 moonLight.position.set(-4, 8, 2);
 moonLight.castShadow = true;
 moonLight.shadow.mapSize.set(1024, 1024);
