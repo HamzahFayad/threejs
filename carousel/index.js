@@ -42,7 +42,7 @@ scene.add(directionalLight2);
 const pointlight = new THREE.PointLight("yellow", 100, 0, 3);
 pointlight.position.set(2, 6, 2);
 pointlight.castShadow = true;
-scene.add(pointlight);
+//scene.add(pointlight);
 
 // Axis Helper
 const axesHelper = new THREE.AxesHelper(6);
@@ -67,10 +67,11 @@ let baseRot = null;
 let coreTower = null;
 let coreRot = null;
 
-loader.load(`${import.meta.env.BASE_URL}assets/carousel_2.glb`, (gltf) => {
+loader.load(`${import.meta.env.BASE_URL}assets/carousel.glb`, (gltf) => {
   const carousel = gltf.scene;
 
   carousel.traverse((obj) => {
+    if (!obj.isMesh) return;
     if (obj.isMesh) {
       obj.castShadow = true;
       obj.receiveShadow = true;
@@ -129,9 +130,9 @@ loader.load(`${import.meta.env.BASE_URL}assets/carousel_2.glb`, (gltf) => {
 
   controls.target.set(0, 0, 0);
   controls.minPolarAngle = 0.75;
-  controls.maxPolarAngle = Math.PI/2;
-  controls.maxDistance = 20; 
-  controls.minDistance = 14; 
+  controls.maxPolarAngle = Math.PI / 2;
+  controls.maxDistance = 20;
+  controls.minDistance = 14;
   camera.lookAt(0, 0, 0);
   controls.update();
 });
@@ -142,23 +143,23 @@ const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const t = clock.getElapsedTime();
 
-// 1. Turm (und damit alle Stationen im Kreis) drehen:
-if (coreTower && coreRot) {
-  coreTower.rotation.y = coreRot.y + t * 1; // oder - t * 2 für Uhrzeigersinn
-}
+  // 1. Turm (und damit alle Stationen im Kreis) drehen:
+  if (coreTower && coreRot) {
+    coreTower.rotation.y = coreRot.y + t * 1; // oder - t * 2 für Uhrzeigersinn
+  }
 
-// 2. Disc drehen:
-if (baseDisc && baseRot) {
-  baseDisc.rotation.y = baseRot.y - t * 1;
-}
+  // 2. Disc drehen:
+  if (baseDisc && baseRot) {
+    baseDisc.rotation.y = baseRot.y - t * 1;
+  }
 
-// 3. Arm nur hoch & runter bewegen – KEIN + t * 2 auf animatedPivot.rotation.y!
-if (animatedPivot && basePivotPos && basePivotRot) {
-  animatedPivot.position.x = basePivotPos.x;
-  animatedPivot.position.z = basePivotPos.z;
-  animatedPivot.position.y = basePivotPos.y + Math.sin(t * 1.0) * 0.05;
-  animatedPivot.rotation.y = basePivotRot.y; // bleibt auf Ausgangswinkel
-}
+  // 3. Arm nur hoch & runter bewegen – KEIN + t * 2 auf animatedPivot.rotation.y!
+  if (animatedPivot && basePivotPos && basePivotRot) {
+    animatedPivot.position.x = basePivotPos.x;
+    animatedPivot.position.z = basePivotPos.z;
+    animatedPivot.position.y = basePivotPos.y + Math.sin(t * 1.0) * 0.05;
+    animatedPivot.rotation.y = basePivotRot.y; // bleibt auf Ausgangswinkel
+  }
 
   controls.update();
   renderer.render(scene, camera);
