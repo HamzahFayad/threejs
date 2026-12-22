@@ -56,6 +56,10 @@ const rimLight = new THREE.DirectionalLight(0x456bba, 2.2);
 rimLight.position.set(5, 5, -7);
 scene.add(rimLight);
 
+const sunlight = new THREE.DirectionalLight(0xf4e99b, 0.5);
+sunlight.position.set(-6, -2, 5);
+scene.add(sunlight);
+
 const warmLight = new THREE.PointLight(0xff6a30, 8, 5);
 warmLight.position.set(-3, 1.5, 3);
 scene.add(warmLight);
