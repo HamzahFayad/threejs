@@ -166,7 +166,68 @@ loader.load(`${import.meta.env.BASE_URL}assets/carousel.glb`, (gltf) => {
   // }
 });
 
+//Btn Active State
+const changeBtnState = (btn, active) => {
+  if (!btn) return;
+  if (active) {
+    btn.classList.add("is-active");
+  } else {
+    btn.classList.remove("is-active");
+  }
+};
+
+//Audio
+const listener = new THREE.AudioListener();
+camera.add(listener);
+
+const sound = new THREE.Audio(listener);
+const audioLoader = new THREE.AudioLoader();
+const soundBtn = document.querySelector("#btn-sound");
+
+let isSound = false;
+
+audioLoader.load("assets/The_Stalled_Calliope.mp3", (buffer) => {
+  sound.setBuffer(buffer);
+  sound.setLoop(true);
+  sound.setVolume(0.7);
+});
+
+soundBtn?.addEventListener("click", async () => {
+  if (!sound.buffer) return;
+
+  if (listener.context.state === "suspended") {
+    await listener.context.resume();
+  }
+
+  isSound = !isSound;
+
+  if (isSound) {
+    sound.play();
+  } else {
+    sound.pause(); //sound.stop()
+  }
+  changeBtnState(soundBtn, isSound);
+});
+
+//changeBtnState(soundBtn, isSound);
+
 //Controls Handler
+
+//Boost
+let isBoost = false;
+let booster = 1;
+const boostMultiplier = 8;
+const calcBoost = (dt, speed = 10) => {
+  const target = isBoost ? boostMultiplier : 1;
+  const alpha = 1 - Math.exp(-speed * dt);
+  return (booster += (target - booster) * alpha);
+};
+let boostBtn = document.querySelector("#btn-boost");
+boostBtn.addEventListener("click", () => {
+  isBoost = !isBoost;
+  changeBtnState(boostBtn, isBoost);
+});
+
 // Reverse:
 let isReversed = false;
 let sign = 1;
@@ -182,6 +243,7 @@ const reverseRotation = (t) => t * sign;
 let reverseBtn = document.querySelector("#btn-reverse");
 reverseBtn.addEventListener("click", () => {
   isReversed = !isReversed;
+  changeBtnState(reverseBtn, isReversed);
 });
 
 // Loop Animation
@@ -197,11 +259,11 @@ renderer.setAnimationLoop((timestamp) => {
 
   // 1. Core Center
   if (coreTower) {
-    coreTower.rotation.y = reverseRotation(t) * 1; // coreRot.y + t * 1
+    coreTower.rotation.y = reverseRotation(t) * calcBoost(dt); // coreRot.y + t * 1
   }
   // 2. Disc
   if (baseDisc) {
-    baseDisc.rotation.y = -reverseRotation(t) * 1; //baseRot.y - t * 1
+    baseDisc.rotation.y = -reverseRotation(t) * calcBoost(dt); //baseRot.y - t * 1
   }
   // 3. move arms up and down
   for (const arm of animatedArms) {
