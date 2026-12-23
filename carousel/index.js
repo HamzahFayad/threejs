@@ -269,14 +269,7 @@ renderer.setAnimationLoop((timestamp) => {
   for (const arm of animatedArms) {
     arm.object.position.y = arm.startY + Math.sin(t * 4.0 * arm.phase) * 0.05;
   }
-
-  // if (animatedPivot && basePivotPos && basePivotRot) {
-  //   animatedPivot.position.x = basePivotPos.x;
-  //   animatedPivot.position.z = basePivotPos.z;
-  //   animatedPivot.rotation.y = basePivotRot.y;
-  //   animatedPivot.position.y = basePivotPos.y + Math.sin(t * 4.0) * 0.05;
-  // }
-
+  
   controls.update();
   renderer.render(scene, camera);
 });
