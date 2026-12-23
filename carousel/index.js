@@ -186,7 +186,7 @@ const soundBtn = document.querySelector("#btn-sound");
 
 let isSound = false;
 
-audioLoader.load("assets/The_Stalled_Calliope.mp3", (buffer) => {
+audioLoader.load(`${import.meta.env.BASE_URL}assets/The_Stalled_Calliope.mp3`, (buffer) => {
   sound.setBuffer(buffer);
   sound.setLoop(true);
   sound.setVolume(0.7);
@@ -269,7 +269,7 @@ renderer.setAnimationLoop((timestamp) => {
   for (const arm of animatedArms) {
     arm.object.position.y = arm.startY + Math.sin(t * 4.0 * arm.phase) * 0.05;
   }
-  
+
   controls.update();
   renderer.render(scene, camera);
 });
