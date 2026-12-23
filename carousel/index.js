@@ -166,19 +166,42 @@ loader.load(`${import.meta.env.BASE_URL}assets/carousel.glb`, (gltf) => {
   // }
 });
 
+//Controls Handler
+// Reverse:
+let isReversed = false;
+let sign = 1;
+let prevT = 0;
+const updateSign = (dt, speed = 5) => {
+  const target = isReversed ? -1 : 1;
+  const alpha = 1 - Math.exp(-speed * dt);
+  sign += (target - sign) * alpha;
+};
+
+const reverseRotation = (t) => t * sign;
+
+let reverseBtn = document.querySelector("#btn-reverse");
+reverseBtn.addEventListener("click", () => {
+  isReversed = !isReversed;
+});
+
 // Loop Animation
 const clock = new THREE.Timer();
+clock.connect(document);
 renderer.setAnimationLoop((timestamp) => {
   clock.update(timestamp);
+
   const t = clock.getElapsed();
+  const dt = clock.getDelta();
+  prevT = t;
+  updateSign(dt);
 
   // 1. Core Center
   if (coreTower) {
-    coreTower.rotation.y = t * 1; // coreRot.y + t * 1
+    coreTower.rotation.y = reverseRotation(t) * 1; // coreRot.y + t * 1
   }
   // 2. Disc
   if (baseDisc) {
-    baseDisc.rotation.y = -t * 1; //baseRot.y - t * 1
+    baseDisc.rotation.y = -reverseRotation(t) * 1; //baseRot.y - t * 1
   }
   // 3. move arms up and down
   for (const arm of animatedArms) {
