@@ -95,6 +95,14 @@ controls.target.set(0, 4, 0);
 controls.minPolarAngle = 0.95;
 controls.maxPolarAngle = Math.PI / 2;
 controls.minAzimuthAngle = -Math.PI / 6;
+// Prevent zooming too close (in world units)
+controls.minDistance = 10;
+
+// Optional: prevent zooming too far out
+controls.maxDistance = 60;
+
+// Optional: slow down wheel/pinch zoom
+controls.zoomSpeed = 0.7;
 controls.maxAzimuthAngle = Math.PI / 5;
 controls.update();
 
