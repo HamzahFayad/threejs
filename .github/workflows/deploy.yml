@@ -39,11 +39,18 @@ jobs:
           npm ci
           npm run build
 
+      - name: Build no_face
+        working-directory: ./no_face
+        run: |
+          npm ci
+          npm run build
+
       - name: Assemble _site directory
         run: |
-          mkdir -p _site/natsu_corner _site/carousel
+          mkdir -p _site/natsu_corner _site/carousel _site/no_face
           cp -r natsu_corner/dist/* _site/natsu_corner/
           cp -r carousel/dist/* _site/carousel/
+          cp -r no_face/dist/* _site/no_face/
 
       - uses: actions/configure-pages@v5
 
