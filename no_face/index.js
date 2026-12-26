@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 
 const loader = new GLTFLoader();
 
@@ -19,7 +20,7 @@ camera.position.set(0, 5, 50);
 
 const canvas = document.querySelector("canvas.cv");
 if (!canvas) {
-  throw new Error("Kein <canvas class='cv'> im DOM gefunden.");
+  throw new Error("No <canvas class='cv'> found.");
 }
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -31,22 +32,25 @@ renderer.shadowMap.enabled = true;
 const hemiLight = new THREE.HemisphereLight(0x879bb5, 0x171018, 2.5);
 scene.add(hemiLight);
 
-const sunlight = new THREE.DirectionalLight(0xfad6a5, 2.5);
-sunlight.position.set(-4, 2, 2);
+const sunlight = new THREE.DirectionalLight(0xfad6a5, 2);
+const d = 80;
+sunlight.position.set(-60, 60, 40);
+sunlight.target.position.set(0, 0, 5);
 sunlight.castShadow = true;
-sunlight.shadow.mapSize.set(1024, 1024);
+sunlight.shadow.mapSize.set(2048, 2048);
 
-sunlight.shadow.camera.left = -12;
-sunlight.shadow.camera.right = 12;
-sunlight.shadow.camera.top = 12;
-sunlight.shadow.camera.bottom = -12;
-
+sunlight.shadow.camera.left = -d;
+sunlight.shadow.camera.right = d;
+sunlight.shadow.camera.top = d;
+sunlight.shadow.camera.bottom = -d;
+sunlight.shadow.camera.near = 10;
+sunlight.shadow.camera.far = 250;
 sunlight.shadow.bias = -0.0005;
 sunlight.shadow.normalBias = 0.03;
-scene.add(sunlight);
+scene.add(sunlight, sunlight.target);
 
-// 3. GROUND TEST
-const planeGeo = new THREE.PlaneGeometry(100, 100, 1, 1);
+// 3. GROUND (TEST)
+const planeGeo = new THREE.PlaneGeometry(200, 120, 1, 1);
 planeGeo.rotateX(-Math.PI / 2);
 const plane = new THREE.Mesh(
   planeGeo,
@@ -59,21 +63,47 @@ const plane = new THREE.Mesh(
 plane.receiveShadow = true;
 scene.add(plane);
 
-// 3. MODEL
-const modelUrl = `${import.meta.env.BASE_URL}assets/no_face.glb`;
+//Axis Helper
+const axesHelper = new THREE.AxesHelper(16);
+scene.add(axesHelper);
 
+//Bathhouse Background Image
+const bathhouse_txt = new THREE.TextureLoader().load(
+  `${import.meta.env.BASE_URL}assets/bathhouse.png`,
+  (tex) => {
+    const img = tex.image;
+    const aspect = img.naturalWidth / img.naturalHeight;
+    const height = 100;
+    const width = height * aspect;
+
+    planeX.geometry.dispose();
+    planeX.geometry = new THREE.PlaneGeometry(width, height);
+  }
+);
+bathhouse_txt.colorSpace = THREE.SRGBColorSpace;
+
+const planeX = new THREE.Mesh(
+  new THREE.PlaneGeometry(178, 100), // vorläufiges 16:9
+  new THREE.MeshBasicMaterial({ map: bathhouse_txt, toneMapped: false })
+);
+planeX.position.set(0, 50, -42);
+scene.add(planeX);
+// 3. MODELS
+const noface_model = `${import.meta.env.BASE_URL}assets/no_face2.glb`;
+const bridge_model = `${import.meta.env.BASE_URL}assets/bridge.glb`;
+const bridge_col_model = `${import.meta.env.BASE_URL}assets/bridge_open.glb`;
+
+//No Face Model
 loader.load(
-  modelUrl,
+  noface_model,
   (gltf) => {
     const noface = gltf.scene;
 
-    // Größer machen
-    noface.scale.setScalar(2);
-
-    // Nach vorn drehen (bei Bedarf auf Math.PI / 2 oder -Math.PI / 2 ändern)
+    // adjust character
+    noface.scale.setScalar(2.5);
     noface.rotation.y = Math.PI;
+    noface.position.set(0, 0, 0);
 
-    // Schatten aktivieren
     noface.traverse((obj) => {
       if (!obj.isMesh) return;
       obj.castShadow = true;
@@ -84,26 +114,107 @@ loader.load(
   },
   undefined,
   (err) => {
-    console.error("GLTF load failed:", modelUrl, err);
+    console.error("GLTF load failed:", noface_model, err);
   }
 );
 
-// 4. ORBITCONTROLS
+//Bridge Col Model
+loader.load(
+  bridge_col_model,
+  (gltf) => {
+    const bridge_col = gltf.scene;
+
+    const bridge_col_pos = [
+      [0, 0, 59],
+      [24, 0, 59],
+    ];
+
+    bridge_col_pos.forEach(([x, y, z], index) => {
+      const bridgeColInstance =
+        index === 0 ? bridge_col : SkeletonUtils.clone(bridge_col);
+      bridgeColInstance.position.set(x, y, z);
+      bridgeColInstance.scale.setScalar(7);
+      bridgeColInstance.traverse((obj) => {
+        if (!obj.isMesh) return;
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      });
+      scene.add(bridgeColInstance);
+    });
+  },
+  undefined,
+  (err) => {
+    console.error("GLTF load failed:", bridge_col_model, err);
+  }
+);
+
+//Bridge Model
+loader.load(
+  bridge_model,
+  (gltf) => {
+    const bridge = gltf.scene;
+
+    // adjust bridge
+    // bridge.scale.setScalar(7);
+    // bridge.rotation.y = Math.PI;
+    // bridge.position.z = 0;
+
+    //clone bridge instance and set positions
+    const bridge_pos = [
+      [0, 0, -36],
+      [0, 0, -27],
+      [0, 0, -18],
+      [0, 0, -9],
+      [0, 0, 0],
+      [0, 0, 9],
+      [0, 0, 18],
+      [0, 0, 27],
+      [0, 0, 36],
+      [0, 0, 45],
+    ];
+    bridge_pos.forEach(([x, y, z], index) => {
+      const bridgeInstance = index === 0 ? bridge : SkeletonUtils.clone(bridge);
+      bridgeInstance.position.set(x, y, z);
+      bridgeInstance.scale.setScalar(7);
+      bridgeInstance.rotation.y = Math.PI;
+
+      bridgeInstance.traverse((obj) => {
+        if (!obj.isMesh) return;
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      });
+
+      scene.add(bridgeInstance);
+    });
+
+    // bridge.traverse((obj) => {
+    //   if (!obj.isMesh) return;
+    //   obj.castShadow = true;
+    //   obj.receiveShadow = true;
+    // });
+
+    // scene.add(bridge);
+  },
+  undefined,
+  (err) => {
+    console.error("GLTF load failed:", bridge_model, err);
+  }
+);
+
+// 4. ORBIT CONTROLS
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.target.set(0, 4, 0);
-controls.minPolarAngle = 0.95;
+controls.minPolarAngle = 1.25;
 controls.maxPolarAngle = Math.PI / 2;
-controls.minAzimuthAngle = -Math.PI / 6;
-// Prevent zooming too close (in world units)
-controls.minDistance = 10;
-
-// Optional: prevent zooming too far out
-controls.maxDistance = 60;
-
-// Optional: slow down wheel/pinch zoom
-controls.zoomSpeed = 0.7;
-controls.maxAzimuthAngle = Math.PI / 5;
+controls.minAzimuthAngle = -Math.PI / 20;
+controls.maxAzimuthAngle = Math.PI / 20;
+// Prevent zooming too close
+controls.minDistance = 15;
+// Prevent zooming too far out
+controls.maxDistance = 65;
+// Slow down wheel/pinch zoom
+controls.zoomSpeed = 0.25;
 controls.update();
 
 // 5. LOOP
