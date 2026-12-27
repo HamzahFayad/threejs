@@ -104,7 +104,7 @@ loader.load(
     // adjust character
     noface.scale.setScalar(2.5);
     noface.rotation.y = Math.PI;
-    noface.position.set(1.5, 0.5, 0);
+    noface.position.set(4, 0.75, 0);
 
     noface.traverse((obj) => {
       if (!obj.isMesh) return;
