@@ -8,7 +8,7 @@ const loader = new GLTFLoader();
 // 1. SCENE, CAMERA, RENDERER
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x1e2028);
-scene.fog = new THREE.FogExp2(0x1e2028, 0.02);
+scene.fog = new THREE.FogExp2(0x1e2028, 0.025);
 
 const camera = new THREE.PerspectiveCamera(
   50,
@@ -89,7 +89,7 @@ const planeX = new THREE.Mesh(
 planeX.position.set(0, 50, -42);
 scene.add(planeX);
 // 3. MODELS
-const noface_model = `${import.meta.env.BASE_URL}assets/no_face2.glb`;
+const noface_model = `${import.meta.env.BASE_URL}assets/no_face.glb`;
 const bridge_model = `${import.meta.env.BASE_URL}assets/bridge.glb`;
 const bridge_col_model = `${import.meta.env.BASE_URL}assets/bridge_open.glb`;
 
@@ -102,7 +102,7 @@ loader.load(
     // adjust character
     noface.scale.setScalar(2.5);
     noface.rotation.y = Math.PI;
-    noface.position.set(0, 0, 0);
+    noface.position.set(1.5, 0.5, 0);
 
     noface.traverse((obj) => {
       if (!obj.isMesh) return;
