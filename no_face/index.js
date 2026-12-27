@@ -16,7 +16,7 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   1000
 );
-camera.position.set(0, 5, 50);
+camera.position.set(0, 5, 62);
 
 const canvas = document.querySelector("canvas.cv");
 if (!canvas) {
@@ -76,28 +76,30 @@ const bathhouse_txt = new THREE.TextureLoader().load(
     const height = 100;
     const width = height * aspect;
 
-    planeX.geometry.dispose();
-    planeX.geometry = new THREE.PlaneGeometry(width, height);
+    bathhouse_plane.geometry.dispose();
+    bathhouse_plane.geometry = new THREE.PlaneGeometry(width, height);
   }
 );
 bathhouse_txt.colorSpace = THREE.SRGBColorSpace;
 
-const planeX = new THREE.Mesh(
-  new THREE.PlaneGeometry(178, 100), // vorläufiges 16:9
+const bathhouse_plane = new THREE.Mesh(
+  new THREE.PlaneGeometry(178, 100),
   new THREE.MeshBasicMaterial({ map: bathhouse_txt, toneMapped: false })
 );
-planeX.position.set(0, 50, -42);
-scene.add(planeX);
+bathhouse_plane.position.set(0, 50, -42);
+scene.add(bathhouse_plane);
+
 // 3. MODELS
 const noface_model = `${import.meta.env.BASE_URL}assets/no_face.glb`;
 const bridge_model = `${import.meta.env.BASE_URL}assets/bridge.glb`;
 const bridge_col_model = `${import.meta.env.BASE_URL}assets/bridge_open.glb`;
 
+let noface = null;
 //No Face Model
 loader.load(
   noface_model,
   (gltf) => {
-    const noface = gltf.scene;
+    noface = gltf.scene;
 
     // adjust character
     noface.scale.setScalar(2.5);
@@ -204,7 +206,10 @@ loader.load(
 // 4. ORBIT CONTROLS
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
+controls.dampingFactor = 0.005;
+
 controls.target.set(0, 4, 0);
+
 controls.minPolarAngle = 1.25;
 controls.maxPolarAngle = Math.PI / 2;
 controls.minAzimuthAngle = -Math.PI / 20;
