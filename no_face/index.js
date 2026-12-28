@@ -4,6 +4,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
 
 const loader = new GLTFLoader();
+const timer = new THREE.Timer();
+timer.connect(document);
+let mixer;
 
 // 1. SCENE, CAMERA, RENDERER
 const scene = new THREE.Scene();
@@ -16,7 +19,7 @@ const camera = new THREE.PerspectiveCamera(
   0.1,
   1000
 );
-camera.position.set(0, 5, 62);
+camera.position.set(0, 5, 61);
 
 const canvas = document.querySelector("canvas.cv");
 if (!canvas) {
@@ -50,7 +53,7 @@ sunlight.shadow.normalBias = 0.03;
 scene.add(sunlight, sunlight.target);
 
 // 3. GROUND (TEST)
-const planeGeo = new THREE.PlaneGeometry(200, 120, 1, 1);
+const planeGeo = new THREE.PlaneGeometry(200, 140, 1, 1);
 planeGeo.rotateX(-Math.PI / 2);
 const plane = new THREE.Mesh(
   planeGeo,
@@ -65,15 +68,22 @@ scene.add(plane);
 
 //Axis Helper
 const axesHelper = new THREE.AxesHelper(16);
-scene.add(axesHelper);
+//scene.add(axesHelper);
 
 //Bathhouse Background Image
+const height = 100;
+const bathhouse_plane = new THREE.Mesh(
+  new THREE.PlaneGeometry(178, height),
+  new THREE.MeshBasicMaterial({ toneMapped: false })
+);
+bathhouse_plane.position.set(0, 50, -42);
+scene.add(bathhouse_plane);
+
 const bathhouse_txt = new THREE.TextureLoader().load(
   `${import.meta.env.BASE_URL}assets/bathhouse.png`,
   (tex) => {
     const img = tex.image;
     const aspect = img.naturalWidth / img.naturalHeight;
-    const height = 100;
     const width = height * aspect;
 
     bathhouse_plane.geometry.dispose();
@@ -81,13 +91,8 @@ const bathhouse_txt = new THREE.TextureLoader().load(
   }
 );
 bathhouse_txt.colorSpace = THREE.SRGBColorSpace;
-
-const bathhouse_plane = new THREE.Mesh(
-  new THREE.PlaneGeometry(178, 100),
-  new THREE.MeshBasicMaterial({ map: bathhouse_txt, toneMapped: false })
-);
-bathhouse_plane.position.set(0, 50, -42);
-scene.add(bathhouse_plane);
+bathhouse_plane.material.map = bathhouse_txt;
+bathhouse_plane.material.needsUpdate = true;
 
 // 3. MODELS
 const noface_model = `${import.meta.env.BASE_URL}assets/no_face.glb`;
@@ -111,6 +116,13 @@ loader.load(
       obj.castShadow = true;
       obj.receiveShadow = true;
     });
+
+    if (gltf.animations.length > 0) {
+      console.log(gltf.animations.length);
+      mixer = new THREE.AnimationMixer(noface);
+      mixer.clipAction(gltf.animations[1]).play();
+      mixer.clipAction(gltf.animations[2]).play();
+    }
 
     scene.add(noface);
   },
@@ -217,14 +229,81 @@ controls.maxAzimuthAngle = Math.PI / 20;
 // Prevent zooming too close
 controls.minDistance = 15;
 // Prevent zooming too far out
-controls.maxDistance = 65;
+controls.maxDistance = 75;
 // Slow down wheel/pinch zoom
 controls.zoomSpeed = 0.25;
 controls.update();
 
-// 5. LOOP
-function animate() {
+// 5. Interactions
+const nofaceSpeed = 8; // units per second
+let nofaceDir = 1;
+//let creepMove = false;
+let prevCameraZ = camera.position.z;
+let camIsMoving = false;
+let camStopTimer = null;
+controls.addEventListener("change", () => {
+  if (!noface) return;
+
+  camIsMoving = true;
+  const currentCameraZ = camera.position.z;
+  const dz = currentCameraZ - prevCameraZ;
+
+  if (dz < -0.02) {
+    nofaceDir = -1;
+  } else if (dz > 0.02) {
+    nofaceDir = 1;
+  }
+
+  prevCameraZ = currentCameraZ;
+
+  clearTimeout(camStopTimer);
+  camStopTimer = setTimeout(() => {
+    camIsMoving = false;
+  }, 500);
+});
+
+// 6. ANIMATION
+function animate(timestamp) {
   controls.update();
+
+  timer.update(timestamp);
+  const delta = timer.getDelta();
+  if (mixer) {
+    mixer.update(delta);
+  }
+
+  //Animation (TEST)
+  if (noface && camIsMoving) {
+    //const dz = Math.abs(camera.position.z - noface.position.z);
+    const nextZ = noface.position.z + nofaceDir * nofaceSpeed * delta;
+    const nextX = noface.position.x + nofaceDir * nofaceSpeed * delta;
+    noface.position.z = THREE.MathUtils.clamp(nextZ, -35, 45);
+    noface.position.x = THREE.MathUtils.clamp(nextX, 3.8, 4);
+    //creepMove = false;
+    // if (dz < 20) {
+    //   nofaceSpeed = 40;
+    // } else {
+    //   nofaceSpeed = 4;
+    // }
+  }
+  // else if (noface && !camIsMoving && !creepMove) {
+  //   const nextZ = noface.position.z + nofaceDir * 10 * nofaceSpeed * delta;
+  //   noface.position.z = THREE.MathUtils.clamp(nextZ, -45, 45);
+  //   creepMove = true;
+  // }
+
+  // if (noface) {
+  //   noface.position.z += direction * speed * delta;
+
+  //   if (noface.position.z >= 40) {
+  //     noface.position.z = 40;
+  //     direction = -1;
+  //   } else if (noface.position.z <= 0) {
+  //     noface.position.z = 0;
+  //     direction = 1;
+  //   }
+  // }
+
   renderer.render(scene, camera);
 }
 renderer.setAnimationLoop(animate);
