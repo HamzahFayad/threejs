@@ -279,8 +279,15 @@ controls.zoomSpeed = 0.5;
 controls.update();
 
 // 5. Interactions
-const nofaceSpeed = 8; // units per second
-const stopWaitMs = 1000;
+
+function randomRange(min, max) {
+  return min + Math.random() * (max - min);
+}
+let activeMoveDuration = randomRange(0.25, 1.5);
+let speedRange = randomRange(5, 15);
+
+const nofaceSpeed = speedRange; // units per second
+const stopWaitMs = 800;
 let moveCounter = 0;
 
 let nofaceDir = 1;
@@ -314,10 +321,6 @@ controls.addEventListener("change", () => {
   }, 100);
 });
 
-function randomRange(min, max) {
-  return min + Math.random() * (max - min);
-}
-let activeMoveDuration = randomRange(0.25, 2);
 
 // 6. ANIMATION
 function animate(timestamp) {
