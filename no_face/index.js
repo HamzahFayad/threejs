@@ -52,6 +52,63 @@ sunlight.shadow.bias = -0.0005;
 sunlight.shadow.normalBias = 0.03;
 scene.add(sunlight, sunlight.target);
 
+//Lanterns
+const lanternPos = [
+  [8, 4, -15.5],
+  [8, 4, -11],
+  [8, 4, -6.5],
+  [8, 4, -2],
+  [8, 4, 2],
+  [8, 4, 7],
+  [8, 4, 11],
+  [8, 4, 16],
+  [8, 4, 20],
+  [8, 4, 25],
+  [8, 4, 29.5],
+  [8, 4, 34],
+  [8, 4, 38.5],
+  [8, 4, 43],
+  [8, 4, 47.5],
+
+  [-8, 4, -15.5],
+  [-8, 4, -11],
+  [-8, 4, -6.5],
+  [-8, 4, -2],
+  [-8, 4, 2],
+  [-8, 4, 7],
+  [-8, 4, 11],
+  [-8, 4, 16],
+  [-8, 4, 20],
+  [-8, 4, 25],
+  [-8, 4, 29.5],
+  [-8, 4, 34],
+  [-8, 4, 38.5],
+  [-8, 4, 43],
+  [-8, 4, 47.5],
+];
+
+const lanternLight = new THREE.PointLight(0xFFB343, 10, 8, 2.5);
+lanternLight.castShadow = false;
+lanternLight.shadow.mapSize.set(768, 768);
+
+lanternPos.forEach(([x, y, z], index) => {
+  const light = lanternLight.clone();
+  light.position.set(x, y, z);
+  scene.add(light);
+});
+
+const entranceLight = new THREE.PointLight(0xFFB343, 4, 8, 1);
+entranceLight.castShadow = true;
+entranceLight.shadow.mapSize.set(768, 768);
+entranceLight.position.set(-8, 8, 50);
+scene.add(entranceLight);
+
+const entranceLight2 = new THREE.PointLight(0xFFB343, 4, 8, 1);
+entranceLight2.castShadow = true;
+entranceLight2.shadow.mapSize.set(768, 768);
+entranceLight2.position.set(7.5, 8, 50);
+scene.add(entranceLight2);
+
 // 3. GROUND (TEST)
 const planeGeo = new THREE.PlaneGeometry(200, 140, 1, 1);
 planeGeo.rotateX(-Math.PI / 2);
@@ -167,12 +224,6 @@ loader.load(
   bridge_model,
   (gltf) => {
     const bridge = gltf.scene;
-
-    // adjust bridge
-    // bridge.scale.setScalar(7);
-    // bridge.rotation.y = Math.PI;
-    // bridge.position.z = 0;
-
     //clone bridge instance and set positions
     const bridge_pos = [
       [0, 0, -36],
@@ -186,6 +237,7 @@ loader.load(
       [0, 0, 36],
       [0, 0, 45],
     ];
+    // adjust bridges
     bridge_pos.forEach(([x, y, z], index) => {
       const bridgeInstance = index === 0 ? bridge : SkeletonUtils.clone(bridge);
       bridgeInstance.position.set(x, y, z);
@@ -200,14 +252,6 @@ loader.load(
 
       scene.add(bridgeInstance);
     });
-
-    // bridge.traverse((obj) => {
-    //   if (!obj.isMesh) return;
-    //   obj.castShadow = true;
-    //   obj.receiveShadow = true;
-    // });
-
-    // scene.add(bridge);
   },
   undefined,
   (err) => {
@@ -218,7 +262,7 @@ loader.load(
 // 4. ORBIT CONTROLS
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
-controls.dampingFactor = 0.005;
+controls.dampingFactor = 0.05;
 
 controls.target.set(0, 4, 0);
 
@@ -227,24 +271,31 @@ controls.maxPolarAngle = Math.PI / 2;
 controls.minAzimuthAngle = -Math.PI / 20;
 controls.maxAzimuthAngle = Math.PI / 20;
 // Prevent zooming too close
-controls.minDistance = 15;
+controls.minDistance = 0;
 // Prevent zooming too far out
 controls.maxDistance = 75;
 // Slow down wheel/pinch zoom
-controls.zoomSpeed = 0.25;
+controls.zoomSpeed = 0.5;
 controls.update();
 
 // 5. Interactions
 const nofaceSpeed = 8; // units per second
+const stopWaitMs = 1000;
+let moveCounter = 0;
+
 let nofaceDir = 1;
-//let creepMove = false;
 let prevCameraZ = camera.position.z;
 let camIsMoving = false;
 let camStopTimer = null;
+let stoppedAt = null;
+
 controls.addEventListener("change", () => {
   if (!noface) return;
 
   camIsMoving = true;
+  stoppedAt = null;
+  moveCounter = 0;
+
   const currentCameraZ = camera.position.z;
   const dz = currentCameraZ - prevCameraZ;
 
@@ -259,8 +310,14 @@ controls.addEventListener("change", () => {
   clearTimeout(camStopTimer);
   camStopTimer = setTimeout(() => {
     camIsMoving = false;
-  }, 500);
+    stoppedAt = performance.now();
+  }, 100);
 });
+
+function randomRange(min, max) {
+  return min + Math.random() * (max - min);
+}
+let activeMoveDuration = randomRange(0.25, 2);
 
 // 6. ANIMATION
 function animate(timestamp) {
@@ -272,20 +329,32 @@ function animate(timestamp) {
     mixer.update(delta);
   }
 
-  //Animation (TEST)
-  if (noface && camIsMoving) {
-    //const dz = Math.abs(camera.position.z - noface.position.z);
-    const nextZ = noface.position.z + nofaceDir * nofaceSpeed * delta;
-    const nextX = noface.position.x + nofaceDir * nofaceSpeed * delta;
-    noface.position.z = THREE.MathUtils.clamp(nextZ, -35, 45);
-    noface.position.x = THREE.MathUtils.clamp(nextX, 3.8, 4);
-    //creepMove = false;
-    // if (dz < 20) {
-    //   nofaceSpeed = 40;
-    // } else {
-    //   nofaceSpeed = 4;
-    // }
+  const shouldMove =
+    noface &&
+    !camIsMoving &&
+    stoppedAt !== null &&
+    performance.now() - stoppedAt >= stopWaitMs;
+
+  //Animation: Move NoFace
+  if (shouldMove) {
+    moveCounter += delta;
+    if (moveCounter <= activeMoveDuration) {
+      const stepZ = noface.position.z + nofaceDir * nofaceSpeed * delta;
+      const stepX = noface.position.x + nofaceDir * nofaceSpeed * delta;
+      noface.position.z = THREE.MathUtils.clamp(stepZ, -35, 45);
+      noface.position.x = THREE.MathUtils.clamp(stepX, 3.8, 4);
+    } else {
+      stoppedAt = null;
+      moveCounter = 0;
+    }
   }
+
+  //creepMove = false;
+  // if (dz < 20) {
+  //   nofaceSpeed = 40;
+  // } else {
+  //   nofaceSpeed = 4;
+  // }
   // else if (noface && !camIsMoving && !creepMove) {
   //   const nextZ = noface.position.z + nofaceDir * 10 * nofaceSpeed * delta;
   //   noface.position.z = THREE.MathUtils.clamp(nextZ, -45, 45);
