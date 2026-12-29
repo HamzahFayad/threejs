@@ -175,7 +175,6 @@ loader.load(
     });
 
     if (gltf.animations.length > 0) {
-      console.log(gltf.animations.length);
       mixer = new THREE.AnimationMixer(noface);
       mixer.clipAction(gltf.animations[1]).play();
       mixer.clipAction(gltf.animations[2]).play();
