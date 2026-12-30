@@ -124,6 +124,32 @@ const plane = new THREE.Mesh(
 plane.receiveShadow = true;
 scene.add(plane);
 
+//Light for floating lantern
+const mLight = new THREE.PointLight(0xffb343, 6, 25, 2);
+mLight.position.set(-2.5, -2.5, 2);
+
+let floatingLant;
+loader.load(`${import.meta.env.BASE_URL}assets/floating_lantern.glb`, (gltf) => {
+  floatingLant = gltf.scene;
+  floatingLant.scale.setScalar(8);
+  floatingLant.position.set(1, 10, 15);
+
+  floatingLant.traverse((child) => {
+    if (!child.isMesh) return;
+
+    const mat = child.material;
+    if (mat && "emissive" in mat) {
+      mat.emissive.setHex(0xff9d2e);
+      mat.emissiveIntensity = 4.6;
+      mat.side = THREE.DoubleSide; 
+      mat.needsUpdate = true;
+    }
+  });
+
+  floatingLant.add(mLight);
+  scene.add(floatingLant);
+});
+
 //Axis Helper
 const axesHelper = new THREE.AxesHelper(16);
 //scene.add(axesHelper);
@@ -364,6 +390,8 @@ function animate(timestamp) {
   controls.update();
 
   timer.update(timestamp);
+  const t = timer.getElapsed();
+
   const delta = timer.getDelta();
   if (mixer) {
     mixer.update(delta);
@@ -388,6 +416,14 @@ function animate(timestamp) {
       moveCounter = 0;
     }
   }
+
+  if (floatingLant) {
+    floatingLant.position.x = 4 + Math.sin(t * 0.3) * 2;
+    floatingLant.position.y = 10 + Math.sin(t * 2) * 0.15;
+    floatingLant.rotation.y += 0.005;
+    floatingLant.position.z = Math.sin(t * 0.2) * 15;
+  }
+
 
   //creepMove = false;
   // if (dz < 20) {
