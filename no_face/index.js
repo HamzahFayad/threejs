@@ -87,23 +87,24 @@ const lanternPos = [
   [-8, 4, 47.5],
 ];
 
-const lanternLight = new THREE.PointLight(0xFFB343, 10, 8, 2.5);
+const lanternLight = new THREE.PointLight(0xffb343, 12, 8, 2.5);
 lanternLight.castShadow = false;
 lanternLight.shadow.mapSize.set(768, 768);
 
-lanternPos.forEach(([x, y, z], index) => {
+const lanternLights = lanternPos.map(([x, y, z]) => {
   const light = lanternLight.clone();
   light.position.set(x, y, z);
   scene.add(light);
+  return light;
 });
 
-const entranceLight = new THREE.PointLight(0xFFB343, 4, 8, 1);
+const entranceLight = new THREE.PointLight(0xffb343, 4, 8, 1);
 entranceLight.castShadow = true;
 entranceLight.shadow.mapSize.set(768, 768);
 entranceLight.position.set(-8, 8, 50);
 scene.add(entranceLight);
 
-const entranceLight2 = new THREE.PointLight(0xFFB343, 4, 8, 1);
+const entranceLight2 = new THREE.PointLight(0xffb343, 4, 8, 1);
 entranceLight2.castShadow = true;
 entranceLight2.shadow.mapSize.set(768, 768);
 entranceLight2.position.set(7.5, 8, 50);
@@ -277,16 +278,54 @@ controls.maxDistance = 75;
 controls.zoomSpeed = 0.5;
 controls.update();
 
+// Darken
+function changeAtmosphere() {
+  if (!noface) return;
+  //darken world when too near (lerp lights)
+  let distancetoNoface = camera.position.distanceTo(noface.position);
+  const closeDis = 25;
+  const alphaLerp = 0.2;
+  const nearPosSun = new THREE.Vector3(-60, 20, -20);
+  const farPosSun = new THREE.Vector3(-60, 60, 40);
+
+  const targetPosSun = distancetoNoface <= closeDis ? nearPosSun : farPosSun;
+  const sunIntensity = distancetoNoface <= closeDis ? 0.2 : 2;
+  const hemiIntensity = distancetoNoface <= closeDis ? 1.5 : 2.5;
+  const lanternIntensity = distancetoNoface <= closeDis ? 0.5 : 12;
+
+  sunlight.position.lerp(targetPosSun, alphaLerp);
+  sunlight.intensity = THREE.MathUtils.lerp(
+    sunlight.intensity,
+    sunIntensity,
+    alphaLerp
+  );
+
+  hemiLight.intensity = THREE.MathUtils.lerp(
+    sunlight.intensity,
+    hemiIntensity,
+    alphaLerp
+  );
+
+  lanternLights.forEach((light) => {
+    light.intensity = THREE.MathUtils.lerp(
+      light.intensity,
+      lanternIntensity,
+      alphaLerp
+    );
+  });
+}
+
+
 // 5. Interactions
 
 function randomRange(min, max) {
   return min + Math.random() * (max - min);
 }
-let activeMoveDuration = randomRange(0.25, 1.5);
-let speedRange = randomRange(5, 15);
+let activeMoveDuration = randomRange(0.5, 2);
+let speedRange = randomRange(8, 15);
 
 const nofaceSpeed = speedRange; // units per second
-const stopWaitMs = 800;
+const stopWaitMs = 750;
 let moveCounter = 0;
 
 let nofaceDir = 1;
@@ -319,7 +358,6 @@ controls.addEventListener("change", () => {
     stoppedAt = performance.now();
   }, 100);
 });
-
 
 // 6. ANIMATION
 function animate(timestamp) {
@@ -374,6 +412,7 @@ function animate(timestamp) {
   //     direction = 1;
   //   }
   // }
+  changeAtmosphere();
 
   renderer.render(scene, camera);
 }
