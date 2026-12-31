@@ -62,7 +62,7 @@ const startAudio = () => {
   }
 
   audioLoader.load(
-    `${import.meta.env.BASE_URL}assets/bridge_ambient.wav`,
+    `${import.meta.env.BASE_URL}assets/audio.mp3`,
     (buffer) => {
       sound.setBuffer(buffer);
       sound.setLoop(true);
