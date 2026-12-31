@@ -8,7 +8,12 @@ const timer = new THREE.Timer();
 timer.connect(document);
 let mixer;
 
-// 1. SCENE, CAMERA, RENDERER
+const listener = new THREE.AudioListener();
+const sound = new THREE.Audio(listener);
+//const proximitySound = new THREE.Audio(listener);
+const audioLoader = new THREE.AudioLoader();
+
+// 1. SCENE, CAMERA, RENDERER, AUDIO
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x1e2028);
 scene.fog = new THREE.FogExp2(0x1e2028, 0.025);
@@ -20,6 +25,7 @@ const camera = new THREE.PerspectiveCamera(
   1000
 );
 camera.position.set(0, 5, 61);
+camera.add(listener);
 
 const canvas = document.querySelector("canvas.cv");
 if (!canvas) {
@@ -30,6 +36,49 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
+
+//AUDIO
+let isAudio = false;
+let audioLoaded = false;
+let soundBtn = document.getElementById("sound-btn");
+
+const updateAudioLabel = () => {
+  soundBtn.textContent = isAudio ? "AUDIO · ON" : "AUDIO · OFF";
+};
+updateAudioLabel();
+
+const startAudio = () => {
+  if (isAudio) {
+    sound.stop();
+    isAudio = false;
+    updateAudioLabel();
+    return;
+  }
+  if (audioLoaded) {
+    sound.play();
+    isAudio = true;
+    updateAudioLabel();
+    return;
+  }
+
+  audioLoader.load(
+    `${import.meta.env.BASE_URL}assets/bridge_ambient.wav`,
+    (buffer) => {
+      sound.setBuffer(buffer);
+      sound.setLoop(true);
+      sound.setVolume(0.5);
+      sound.play();
+
+      audioLoaded = true;
+      isAudio = true;
+      updateAudioLabel();
+    }
+  );
+};
+
+soundBtn.addEventListener("click", () => {
+  startAudio();
+});
 
 // 2. LIGHTS
 const hemiLight = new THREE.HemisphereLight(0x879bb5, 0x171018, 2.5);
@@ -129,26 +178,29 @@ const mLight = new THREE.PointLight(0xffb343, 6, 25, 2);
 mLight.position.set(-2.5, -2.5, 2);
 
 let floatingLant;
-loader.load(`${import.meta.env.BASE_URL}assets/floating_lantern.glb`, (gltf) => {
-  floatingLant = gltf.scene;
-  floatingLant.scale.setScalar(8);
-  floatingLant.position.set(1, 10, 15);
+loader.load(
+  `${import.meta.env.BASE_URL}assets/floating_lantern.glb`,
+  (gltf) => {
+    floatingLant = gltf.scene;
+    floatingLant.scale.setScalar(8);
+    floatingLant.position.set(1, 10, 15);
 
-  floatingLant.traverse((child) => {
-    if (!child.isMesh) return;
+    floatingLant.traverse((child) => {
+      if (!child.isMesh) return;
 
-    const mat = child.material;
-    if (mat && "emissive" in mat) {
-      mat.emissive.setHex(0xff9d2e);
-      mat.emissiveIntensity = 4.6;
-      mat.side = THREE.DoubleSide; 
-      mat.needsUpdate = true;
-    }
-  });
+      const mat = child.material;
+      if (mat && "emissive" in mat) {
+        mat.emissive.setHex(0xff9d2e);
+        mat.emissiveIntensity = 4.6;
+        mat.side = THREE.DoubleSide;
+        mat.needsUpdate = true;
+      }
+    });
 
-  floatingLant.add(mLight);
-  scene.add(floatingLant);
-});
+    floatingLant.add(mLight);
+    scene.add(floatingLant);
+  }
+);
 
 //Axis Helper
 const axesHelper = new THREE.AxesHelper(16);
@@ -305,18 +357,18 @@ controls.zoomSpeed = 0.5;
 controls.update();
 
 // Darken
+const nearPosSun = new THREE.Vector3(-60, 20, -20);
+const farPosSun = new THREE.Vector3(-60, 60, 40);
 function changeAtmosphere() {
   if (!noface) return;
   //darken world when too near (lerp lights)
   let distancetoNoface = camera.position.distanceTo(noface.position);
   const closeDis = 25;
   const alphaLerp = 0.2;
-  const nearPosSun = new THREE.Vector3(-60, 20, -20);
-  const farPosSun = new THREE.Vector3(-60, 60, 40);
 
   const targetPosSun = distancetoNoface <= closeDis ? nearPosSun : farPosSun;
   const sunIntensity = distancetoNoface <= closeDis ? 0.2 : 2;
-  const hemiIntensity = distancetoNoface <= closeDis ? 1.5 : 2.5;
+  const hemiIntensity = distancetoNoface <= closeDis ? 1.25 : 2.5;
   const lanternIntensity = distancetoNoface <= closeDis ? 0.5 : 12;
 
   sunlight.position.lerp(targetPosSun, alphaLerp);
@@ -327,7 +379,7 @@ function changeAtmosphere() {
   );
 
   hemiLight.intensity = THREE.MathUtils.lerp(
-    sunlight.intensity,
+    hemiLight.intensity,
     hemiIntensity,
     alphaLerp
   );
@@ -340,7 +392,6 @@ function changeAtmosphere() {
     );
   });
 }
-
 
 // 5. Interactions
 
@@ -423,7 +474,6 @@ function animate(timestamp) {
     floatingLant.rotation.y += 0.005;
     floatingLant.position.z = Math.sin(t * 0.2) * 15;
   }
-
 
   //creepMove = false;
   // if (dz < 20) {

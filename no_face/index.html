@@ -3,7 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛩️</text></svg>">
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛩️</text></svg>"
+    />
     <title>Bathhouse Bridge</title>
     <style>
       body {
@@ -33,9 +36,9 @@
         text-transform: uppercase;
       }
       .header span {
-        color: #CF3E28;
+        color: #cf3e28;
       }
-      .header p{
+      .header p {
         margin: 6px 0;
         font-size: 0.75rem;
         opacity: 0.8;
@@ -80,12 +83,35 @@
         border-bottom-width: 1.5px;
         border-right-width: 1.5px;
       }
+      footer {
+  position: fixed;
+  right: 56px;
+  bottom: 34px;
+  z-index: 10;
+}
+
+#sound-btn {
+  padding: 5px 10px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.55);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+#sound-btn:hover {
+  color: rgba(255, 255, 255, 0.95);
+}
     </style>
   </head>
   <body>
     <div class="header">
       <p>Unofficial tribute inspired by Spirited Away</p>
-      <h1 id="title" class="title"><span>Spirited</span><br />Bathhouse Bridge</h1>
+      <h1 id="title" class="title">
+        <span>Spirited</span><br />Bathhouse Bridge
+      </h1>
     </div>
 
     <div class="camera-frame" aria-hidden="true">
@@ -94,8 +120,10 @@
       <span class="corner corner--bl"></span>
       <span class="corner corner--br"></span>
     </div>
-
     <canvas class="cv"></canvas>
+    <footer>
+      <button id="sound-btn">AUDIO · OFF</button>
+    </footer>
     <script type="module" src="/index.js"></script>
   </body>
 </html>
